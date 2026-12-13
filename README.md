@@ -1,63 +1,97 @@
-# GeoField Tracker 🌍📱
+# GeoField Tracker
 
-[![Live Demo](https://img.shields.io/badge/Demo-Live%20On%20Vercel-blue?style=for-the-badge&logo=vercel)](https://geofieldtracker.vercel.app/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
+GeoField Tracker is a browser-based field mapping application for drawing and managing geographic features, searching Nigerian postcodes and places, and working with downloaded map areas while offline.
 
-An offline-first, mobile-optimized spatial intelligence platform designed for seamless geospatial field data collection, visualization, and calculation in low-connectivity or zero-signal environments. 
+It is built with vanilla JavaScript, OpenLayers, Vite, IndexedDB, the Cache API, and a web app manifest. The interface is optimized for desktop and mobile use.
 
-This platform serves as a direct technical capstone following my graduation from the Federal Government’s **3MTT Nigeria** initiative under the **DeepTech_Ready Program** by **Data Science Nigeria (DSN)**, building on certifications in *Geospatial Data Science* and *Advanced Data Analysis and Visualization*.
+## Features
 
----
+- Draw point, line, and polygon features on an OpenLayers map.
+- Measure line lengths and polygon areas while drawing.
+- Open a metadata panel to add a title, category, postcode, description, and administrative details.
+- Modify existing features and view them using a select tool.
+- Switch between OpenStreetMap and Google hybrid satellite imagery.
+- Search Nigerian postcodes or place names and move the map to a result.
+- Cache a smart 10 km region around the current GPS location or manually manage offline map regions.
+- Store features and postcode records in IndexedDB.
+- Export the current feature collection as GeoJSON or CSV.
+- Use the app as an installable progressive web app with a service worker.
+- Switch between light and dark themes.
 
-## 🚀 Live Application
-Access the production build directly on your mobile device, tablet, or desktop:
-👉 **[https://geofieldtracker.vercel.app/](https://geofieldtracker.vercel.app/)**
+## Tech Stack
 
-*To use as a native app on Android, open the link in Chrome, tap the menu, and select **"Install App"** or **"Add to Home Screen"**.*
+- **Mapping:** OpenLayers 10
+- **Build tool:** Vite 8
+- **Language:** HTML, CSS, and JavaScript modules
+- **Local storage:** IndexedDB and `localStorage`
+- **Offline support:** Service Worker and Cache API
+- **Postcode/place lookup:** Nigerian postcode API with OpenStreetMap Nominatim fallback
 
----
+## Requirements
 
-## ✨ Key Features & Capability Matrix
+- Node.js 18 or newer
+- npm
+- A browser that supports IndexedDB and the Cache API
+- Location permission and HTTPS or localhost for browser geolocation
 
-*   **Offline-First Architecture:** Implements native browser Service Workers for comprehensive application-shell caching and IndexedDB for secure, long-term on-device data persistence. Data survives total connectivity loss and cold device reboots.
-*   **Vector Digitization Toolbar:** A lightweight, touchscreen-optimized UI enabling users to plot Point features (incident markers), LineString features (patrol routes), and Polygon features (agricultural farm bounds).
-*   **On-Device Mathematical Engine:** Utilizes geodesic spherical mathematics (`ol/sphere`) to compute precise path lengths (m/km) and polygon areas (hectares) dynamically in real-time as the user digitizes bounds on screen.
-*   **Dynamic Attribute Mapping:** Seamlessly binds operational metadata (custom feature names, categories, and granular field observation notes) directly into spatial geometries.
-*   **Dual Baselayer Toggle Layer:** Features an asset-optimized toggle layout allowing operators to seamlessly switch between standard OpenStreetMap vector tiles and high-resolution Google Hybrid Satellite views for maximum spatial context.
-*   **Enterprise Interoperability:** A built-in serialization pipeline for one-click structured data exports to standard **GeoJSON** (fully compatible with QGIS, ArcGIS, and Python data science workflows) and flat **CSV** data tables.
+## Run Locally
 
----
+```bash
+npm install
+npm run dev
+```
 
-## 🛠️ Tech Stack & Engineering Core
+Open the local URL printed by Vite, normally `http://localhost:5173`.
 
-*   **Bundler/Build Tool:** Vite
-*   **GIS Mapping Core:** OpenLayers (ES6 modules)
-*   **Frontend Architecture:** Vanilla JavaScript, HTML5, Responsive CSS3 Grid & Flexbox (No heavy framework overhead)
-*   **Storage Framework:** IndexedDB, `localStorage`
-*   **PWA Protocols:** W3C Web Manifest (`manifest.json`), Web Service Workers
+## Build
 
----
+Create a production build:
 
-## 📁 Repository Structure
+```bash
+npm run build
+```
+
+Preview the production build locally:
+
+```bash
+npm run preview
+```
+
+## Offline Behavior
+
+GeoField Tracker separates offline data into browser storage layers:
+
+- **Features and postcode records:** Stored in IndexedDB.
+- **Map tiles:** Stored in the Cache API by offline map region.
+- **App shell:** Cached by `public/sw.js` so the interface can reload offline.
+- **View state:** The last map center and zoom level are saved in `localStorage`.
+
+Download a map region while online before relying on it without a connection. Cached areas can be reviewed and removed from the Offline Map Manager. Tile providers and postcode services may apply their own availability and usage limits.
+
+## Project Structure
 
 ```text
-geofield-tracker/
+.
 ├── public/
-│   ├── icons/                 # PWA Splash and App Icons
-│   ├── manifest.json          # Web App Manifest Definition
-│   └── sw.js                  # Service Worker Caching & Offline Protocols
+│   ├── icons/           # PWA icons
+│   ├── manifest.json    # Installable app metadata
+│   └── sw.js            # App-shell and navigation caching
 ├── src/
-│   ├── css/
-│   │   └── style.css          # Core Application Styles
+│   ├── data/
+│   │   └── localdb.js   # IndexedDB stores and operations
 │   ├── js/
-│   │   ├── map.js             # Map Initialization & Layer Control
-│   │   ├── geolocation.js     # Live Device GPS Tracking Engine
-│   │   ├── draw.js            # Geometric Vector Drawing Interactions
-│   │   ├── measurement.js     # Spherical Geodesic Math Calculators
-│   │   ├── storage.js         # IndexedDB Persistence & Layer Recovery
-│   │   ├── ui.js              # Sidebar Panels & Metadata Form Handling
-│   │   └── export.js          # GeoJSON & CSV Data Export Engine
-│   └── main.js                # Core Lifecycle Application Bootstrapper
-├── index.html                 # Main App HTML Shell
-├── package.json               # Build Pipelines & Package Manifest
-└── vite.config.js             # Optimized Production Compiling Options
+│   │   ├── draw.js      # Drawing and feature modification
+│   │   ├── export.js    # GeoJSON and CSV downloads
+│   │   ├── geolocation.js
+│   │   ├── map.js       # Map, basemaps, and saved view
+│   │   ├── measurement.js
+│   │   ├── offlineTiles.js
+│   │   ├── postcode.js
+│   │   ├── storage.js
+│   │   └── ui.js
+│   ├── main.js          # Application startup and feature wiring
+│   └── style.css
+├── index.html
+├── package.json
+└── vite.config.js
+```
